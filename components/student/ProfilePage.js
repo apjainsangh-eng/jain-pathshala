@@ -1,5 +1,6 @@
 'use client';
 
+import { sessionFetch } from '@/lib/sessionFetch';
 import React, { useEffect, useState } from 'react';
 import { User, Phone, Lock, Save, Eye, EyeOff, Users, Info, Loader } from 'lucide-react';
 import { useLanguage } from '../LanguageContext';
@@ -61,7 +62,7 @@ export default function ProfilePage({ username, isViewingOther, onSaved, onError
   useEffect(() => {
     let cancelled = false;
     setInfo(null);
-    fetch(`${API_BASE}/student/profile?username=${encodeURIComponent(username)}`, {
+    sessionFetch(`${API_BASE}/student/profile?username=${encodeURIComponent(username)}`, {
       headers: { Authorization: `Bearer ${token()}` },
     })
       .then(async (res) => {
@@ -84,7 +85,7 @@ export default function ProfilePage({ username, isViewingOther, onSaved, onError
     if (!form.firstName.trim()) return onError(t('pf_first_name_err'));
     setSaving(true);
     try {
-      const res = await fetch(`${API_BASE}/student/profile`, {
+      const res = await sessionFetch(`${API_BASE}/student/profile`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token()}` },
         body: JSON.stringify({ username, ...form }),
@@ -106,7 +107,7 @@ export default function ProfilePage({ username, isViewingOther, onSaved, onError
     if (pw.next !== pw.confirm) return onError(t('pf_pw_mismatch'));
     setChangingPw(true);
     try {
-      const res = await fetch(`${API_BASE}/change-password`, {
+      const res = await sessionFetch(`${API_BASE}/change-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token()}` },
         body: JSON.stringify({ currentPassword: pw.current, newPassword: pw.next }),

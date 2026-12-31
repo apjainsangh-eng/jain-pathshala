@@ -1,5 +1,6 @@
 'use client';
 
+import { sessionFetch } from '@/lib/sessionFetch';
 import React, { useState } from 'react';
 import {
   Calendar, Check, CheckCircle, Search, RefreshCw,
@@ -78,7 +79,7 @@ export default function BulkAttendance({ students, familyGroups, onSuccess }) {
     setError('');
 
     try {
-      const res = await fetch(`${API_BASE}/admin/bulk/attendance`, {
+      const res = await sessionFetch(`${API_BASE}/admin/bulk/attendance`, {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
         body: JSON.stringify({ date, entries: presentEntries })

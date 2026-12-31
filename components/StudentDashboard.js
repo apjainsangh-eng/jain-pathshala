@@ -1,5 +1,6 @@
 'use client';
 
+import { sessionFetch } from '@/lib/sessionFetch';
 import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { useLanguage } from './LanguageContext';
 import { usePathshala } from './PathshalaContext';
@@ -967,7 +968,7 @@ const LeaderboardSection = ({ currentUserId, currentUserName, year, month }) => 
       const startOfMonth = new Date(year, month - 1, 1);
       const endOfMonth = new Date(year, month, 0);
 
-      let res = await fetch(
+      let res = await sessionFetch(
         `${API_BASE}/leaderboard?startDate=${formatLocalDateString(startOfMonth)}&endDate=${formatLocalDateString(endOfMonth)}`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -976,7 +977,7 @@ const LeaderboardSection = ({ currentUserId, currentUserName, year, month }) => 
         const data = await res.json();
         setLeaderboardData(data);
       } else {
-        res = await fetch(
+        res = await sessionFetch(
           `${API_BASE}/analytics/leaderboard?startDate=${formatLocalDateString(startOfMonth)}&endDate=${formatLocalDateString(endOfMonth)}`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
@@ -1300,7 +1301,7 @@ const GathaEntryModal = ({ isOpen, onClose, onSubmit, isSubmitting, editData, ac
   useEffect(() => {
     if (!isOpen) return;
     const token = localStorage.getItem('jainPathshalaToken');
-    fetch(`${API_BASE}/activity-types`, { headers: { Authorization: `Bearer ${token}` } })
+    sessionFetch(`${API_BASE}/activity-types`, { headers: { Authorization: `Bearer ${token}` } })
       .then(r => r.json())
       .then(data => { if (Array.isArray(data)) setOtherSubTypes(data); })
       .catch(() => {});
@@ -1629,7 +1630,7 @@ const HistoryPage = ({ activeUserId }) => {
     try {
       const userParam = activeUserId ? `?studentId=${activeUserId}` : '';
       const url = `${API_BASE}/history/${year}/${month}${userParam}`;
-      const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+      const res = await sessionFetch(url, { headers: { Authorization: `Bearer ${token}` } });
 
       if (!res.ok) throw new Error('Failed to load history.');
       const data = await res.json();
@@ -2338,7 +2339,7 @@ export default function StudentDashboard({ user, onLogout }) {
   useEffect(() => {
     if (!activeUsername) return;
     let cancelled = false;
-    fetch(`${API_BASE}/student/status?username=${encodeURIComponent(activeUsername)}`, {
+    sessionFetch(`${API_BASE}/student/status?username=${encodeURIComponent(activeUsername)}`, {
       headers: { Authorization: `Bearer ${localStorage.getItem('jainPathshalaToken')}` },
     })
       .then((res) => (res.ok ? res.json() : null))
@@ -2357,7 +2358,7 @@ export default function StudentDashboard({ user, onLogout }) {
   const openNiyam = async () => {
     setOpeningNiyam(true);
     try {
-      const res = await fetch(`${API_BASE}/niyam/handoff`, {
+      const res = await sessionFetch(`${API_BASE}/niyam/handoff`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('jainPathshalaToken')}` },
         body: JSON.stringify({ selected: activeUsername }),
@@ -2542,7 +2543,7 @@ export default function StudentDashboard({ user, onLogout }) {
   const fetchGroupMembers = useCallback(async () => {
     const token = localStorage.getItem('jainPathshalaToken');
     try {
-      const res = await fetch(`${API_BASE}/family-members`, {
+      const res = await sessionFetch(`${API_BASE}/family-members`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
@@ -2569,7 +2570,7 @@ export default function StudentDashboard({ user, onLogout }) {
   const fetchPendingStatus = useCallback(async () => {
     const token = localStorage.getItem('jainPathshalaToken');
     try {
-      const res = await fetch(`${API_BASE}/student/pending`, {
+      const res = await sessionFetch(`${API_BASE}/student/pending`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) setPendingStatus(await res.json());
@@ -2581,7 +2582,7 @@ export default function StudentDashboard({ user, onLogout }) {
   const fetchAttendance = useCallback(async () => {
     const token = localStorage.getItem('jainPathshalaToken');
     try {
-      const res = await fetch(`${API_BASE}/attendance`, {
+      const res = await sessionFetch(`${API_BASE}/attendance`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (res.ok) {
@@ -2609,7 +2610,7 @@ export default function StudentDashboard({ user, onLogout }) {
   const fetchGathas = useCallback(async () => {
     const token = localStorage.getItem('jainPathshalaToken');
     try {
-      const res = await fetch(`${API_BASE}/gatha`, {
+      const res = await sessionFetch(`${API_BASE}/gatha`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (res.ok) {
@@ -2642,7 +2643,7 @@ export default function StudentDashboard({ user, onLogout }) {
     const token = localStorage.getItem('jainPathshalaToken');
 
     try {
-      const res = await fetch(`${API_BASE}/family-member/${username}/data`, {
+      const res = await sessionFetch(`${API_BASE}/family-member/${username}/data`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -2858,7 +2859,7 @@ export default function StudentDashboard({ user, onLogout }) {
         ? { forUsername: activeUsername }
         : {};
 
-      const res = await fetch(endpoint, {
+      const res = await sessionFetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify(body),
@@ -2901,7 +2902,7 @@ export default function StudentDashboard({ user, onLogout }) {
         bodyData = formData;
       }
 
-      const res = await fetch(url, {
+      const res = await sessionFetch(url, {
         method: editingGatha ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify(bodyData),
@@ -2935,7 +2936,7 @@ export default function StudentDashboard({ user, onLogout }) {
     setIsSubmitting(true);
 
     try {
-      const res = await fetch(`${API_BASE}/gatha/pending/${id}`, {
+      const res = await sessionFetch(`${API_BASE}/gatha/pending/${id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });

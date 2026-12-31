@@ -1,5 +1,6 @@
 'use client';
 
+import { sessionFetch } from '@/lib/sessionFetch';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   ArrowLeft, Calendar, BookOpen, CheckCircle,
@@ -36,7 +37,7 @@ export default function StudentProfile({ username, onBack, onAddAttendance, onAd
     const token = localStorage.getItem('jainPathshalaToken');
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/admin/student/${username}/profile`, {
+      const res = await sessionFetch(`${API_BASE}/admin/student/${username}/profile`, {
         headers: { Authorization: 'Bearer ' + token }
       });
       if (res.ok) {
@@ -59,7 +60,7 @@ export default function StudentProfile({ username, onBack, onAddAttendance, onAd
     const token = localStorage.getItem('jainPathshalaToken');
     setAddingNote(true);
     try {
-      const res = await fetch(`${API_BASE}/admin/student/${username}/notes`, {
+      const res = await sessionFetch(`${API_BASE}/admin/student/${username}/notes`, {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: noteText })
@@ -88,7 +89,7 @@ export default function StudentProfile({ username, onBack, onAddAttendance, onAd
     const token = localStorage.getItem('jainPathshalaToken');
     setSavingId(id);
     try {
-      const res = await fetch(`${API_BASE}/admin/${kind}/${id}`, {
+      const res = await sessionFetch(`${API_BASE}/admin/${kind}/${id}`, {
         method: 'DELETE',
         headers: { Authorization: 'Bearer ' + token }
       });
@@ -115,7 +116,7 @@ export default function StudentProfile({ username, onBack, onAddAttendance, onAd
     const body = isGatha ? { ...editForm, total_gatha: Number(editForm.total_gatha) } : { date: editForm.date };
     setSavingId(g.id);
     try {
-      const res = await fetch(`${API_BASE}/admin/gatha/${g.id}`, {
+      const res = await sessionFetch(`${API_BASE}/admin/gatha/${g.id}`, {
         method: 'PUT',
         headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
         body: JSON.stringify(body)

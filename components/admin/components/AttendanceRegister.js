@@ -1,5 +1,6 @@
 'use client';
 
+import { sessionFetch } from '@/lib/sessionFetch';
 import React, { useState, useCallback } from 'react';
 import { Calendar, RefreshCw, Download, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLanguage } from '../../LanguageContext';
@@ -23,7 +24,7 @@ export default function AttendanceRegister() {
     const token = localStorage.getItem('jainPathshalaToken');
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/admin/attendance-register?startDate=${start}&endDate=${end}`, {
+      const res = await sessionFetch(`${API_BASE}/admin/attendance-register?startDate=${start}&endDate=${end}`, {
         headers: { Authorization: 'Bearer ' + token }
       });
       if (res.ok) setData(await res.json());

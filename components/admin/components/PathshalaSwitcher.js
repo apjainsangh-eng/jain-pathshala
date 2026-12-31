@@ -1,5 +1,6 @@
 'use client';
 
+import { sessionFetch } from '@/lib/sessionFetch';
 import React, { useEffect, useState } from 'react';
 import { ChevronDown, RefreshCw } from 'lucide-react';
 import { usePathshala, LAST_ADMIN_PATHSHALA_KEY } from '../../PathshalaContext';
@@ -18,7 +19,7 @@ export default function PathshalaSwitcher({ fallbackLabel }) {
 
   useEffect(() => {
     const token = localStorage.getItem('jainPathshalaToken');
-    fetch(`${API_BASE}/admin/my-pathshalas`, { headers: { Authorization: 'Bearer ' + token } })
+    sessionFetch(`${API_BASE}/admin/my-pathshalas`, { headers: { Authorization: 'Bearer ' + token } })
       .then((res) => (res.ok ? res.json() : { pathshalas: [] }))
       .then((data) => setOptions(data.pathshalas || []))
       .catch(() => setOptions([]));
@@ -35,7 +36,7 @@ export default function PathshalaSwitcher({ fallbackLabel }) {
     setSwitching(true);
     setError('');
     try {
-      const res = await fetch(`${API_BASE}/admin/switch-pathshala`, {
+      const res = await sessionFetch(`${API_BASE}/admin/switch-pathshala`, {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + localStorage.getItem('jainPathshalaToken'), 'Content-Type': 'application/json' },
         body: JSON.stringify({ pathshalaId }),

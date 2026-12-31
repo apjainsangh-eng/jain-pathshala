@@ -1,5 +1,6 @@
 'use client';
 
+import { sessionFetch } from '@/lib/sessionFetch';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Send, Users, User, Trash2, RefreshCw, ChevronDown } from 'lucide-react';
 import { useLanguage } from '../../LanguageContext';
@@ -20,7 +21,7 @@ export default function TelegramCard() {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch(`${API_BASE}/admin/telegram`, { headers: auth() });
+      const res = await sessionFetch(`${API_BASE}/admin/telegram`, { headers: auth() });
       if (res.ok) setInfo(await res.json());
     } catch { /* offline: try again later */ }
   }, []);
@@ -35,7 +36,7 @@ export default function TelegramCard() {
     pollRef.current = setInterval(async () => {
       tries += 1;
       try {
-        const res = await fetch(`${API_BASE}/admin/telegram`, { headers: auth() });
+        const res = await sessionFetch(`${API_BASE}/admin/telegram`, { headers: auth() });
         const data = res.ok ? await res.json() : null;
         if (data) setInfo(data);
         if ((data && data.chats.length > before) || tries > 40) {
@@ -49,7 +50,7 @@ export default function TelegramCard() {
   const connect = async (group) => {
     setBusy(true);
     try {
-      const res = await fetch(`${API_BASE}/admin/telegram/link`, { method: 'POST', headers: auth() });
+      const res = await sessionFetch(`${API_BASE}/admin/telegram/link`, { method: 'POST', headers: auth() });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       window.open(group ? data.groupUrl : data.url, '_blank', 'noopener');
@@ -63,7 +64,7 @@ export default function TelegramCard() {
 
   const remove = async (chat) => {
     if (!window.confirm(t('tgc_remove_confirm').replace('{name}', chat.title))) return;
-    await fetch(`${API_BASE}/admin/telegram/chats/${encodeURIComponent(chat.chatId)}`, { method: 'DELETE', headers: auth() });
+    await sessionFetch(`${API_BASE}/admin/telegram/chats/${encodeURIComponent(chat.chatId)}`, { method: 'DELETE', headers: auth() });
     load();
   };
 
@@ -71,7 +72,7 @@ export default function TelegramCard() {
   const saveSetting = async (patch) => {
     setInfo((i) => ({ ...i, settings: { ...i.settings, ...patch } }));
     try {
-      const res = await fetch(`${API_BASE}/admin/telegram/settings`, {
+      const res = await sessionFetch(`${API_BASE}/admin/telegram/settings`, {
         method: 'PUT', headers: { ...auth(), 'Content-Type': 'application/json' }, body: JSON.stringify(patch),
       });
       const data = await res.json();
@@ -83,7 +84,7 @@ export default function TelegramCard() {
   const sendTest = async (kind) => {
     setTest({ kind, state: 'sending' });
     try {
-      const res = await fetch(`${API_BASE}/admin/telegram/test-summary`, {
+      const res = await sessionFetch(`${API_BASE}/admin/telegram/test-summary`, {
         method: 'POST', headers: { ...auth(), 'Content-Type': 'application/json' }, body: JSON.stringify({ kind }),
       });
       setTest({ kind, state: res.ok ? 'sent' : 'failed' });

@@ -1,5 +1,6 @@
 'use client';
 
+import { sessionFetch } from '@/lib/sessionFetch';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   BookOpen, Check, CheckCircle, Search, RefreshCw,
@@ -57,7 +58,7 @@ function OtherDropdown({ subType, onSubTypeChange, subOptions, onAddOption, onDe
     setSaving(true);
     try {
       const token = localStorage.getItem('jainPathshalaToken');
-      const res = await fetch(`${API_BASE}/activity-types`, {
+      const res = await sessionFetch(`${API_BASE}/activity-types`, {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, xpPoints }),
@@ -77,7 +78,7 @@ function OtherDropdown({ subType, onSubTypeChange, subOptions, onAddOption, onDe
     setDeletingId(opt.id);
     try {
       const token = localStorage.getItem('jainPathshalaToken');
-      await fetch(`${API_BASE}/activity-types/${opt.id}`, {
+      await sessionFetch(`${API_BASE}/activity-types/${opt.id}`, {
         method: 'DELETE',
         headers: { Authorization: 'Bearer ' + token },
       });
@@ -220,7 +221,7 @@ export default function BulkGatha({ students, familyGroups, onSuccess }) {
 
   useEffect(() => {
     const token = localStorage.getItem('jainPathshalaToken');
-    fetch(`${API_BASE}/activity-types`, { headers: { Authorization: 'Bearer ' + token } })
+    sessionFetch(`${API_BASE}/activity-types`, { headers: { Authorization: 'Bearer ' + token } })
       .then(r => r.json())
       .then(data => {
         if (Array.isArray(data)) {
@@ -338,7 +339,7 @@ export default function BulkGatha({ students, familyGroups, onSuccess }) {
     setError('');
 
     try {
-      const res = await fetch(`${API_BASE}/admin/bulk/gatha`, {
+      const res = await sessionFetch(`${API_BASE}/admin/bulk/gatha`, {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
         body: JSON.stringify({ date, entries }),

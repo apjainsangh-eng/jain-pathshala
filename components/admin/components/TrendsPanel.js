@@ -1,5 +1,6 @@
 'use client';
 
+import { sessionFetch } from '@/lib/sessionFetch';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Users, CalendarDays, BookOpen, RefreshCw } from 'lucide-react';
 import BarChart from '../../charts/BarChart';
@@ -22,7 +23,7 @@ export default function TrendsPanel() {
     setLoading(true);
     setFailed(false);
     try {
-      const res = await fetch(`${API_BASE}/admin/trends?days=${range}`, {
+      const res = await sessionFetch(`${API_BASE}/admin/trends?days=${range}`, {
         headers: { Authorization: 'Bearer ' + localStorage.getItem('jainPathshalaToken') },
       });
       if (!res.ok) throw new Error();

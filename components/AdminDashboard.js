@@ -1,5 +1,6 @@
 'use client';
 
+import { sessionFetch } from '@/lib/sessionFetch';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useLanguage } from './LanguageContext';
 import jsPDF from 'jspdf';
@@ -376,10 +377,10 @@ export default function AdminDashboard({ user, onLogout }) {
 
     try {
       const [pendingRes, statsRes] = await Promise.all([
-        fetch(API_BASE + '/admin/pending', {
+        sessionFetch(API_BASE + '/admin/pending', {
           headers: { Authorization: 'Bearer ' + token },
         }),
-        fetch(API_BASE + '/admin/stats', {
+        sessionFetch(API_BASE + '/admin/stats', {
           headers: { Authorization: 'Bearer ' + token },
         }),
       ]);
@@ -428,7 +429,7 @@ export default function AdminDashboard({ user, onLogout }) {
   const fetchStudents = useCallback(async () => {
     const token = localStorage.getItem('jainPathshalaToken');
     try {
-      const res = await fetch(
+      const res = await sessionFetch(
         API_BASE + '/admin/students?startDate=' + dateRange.start + '&endDate=' + dateRange.end,
         { headers: { Authorization: 'Bearer ' + token } }
       );
@@ -444,7 +445,7 @@ export default function AdminDashboard({ user, onLogout }) {
   const fetchTopStudents = useCallback(async () => {
     const token = localStorage.getItem('jainPathshalaToken');
     try {
-      const res = await fetch(
+      const res = await sessionFetch(
         API_BASE + '/admin/top-students?startDate=' + dateRange.start + '&endDate=' + dateRange.end + '&limit=5&gathaType=new',
         { headers: { Authorization: 'Bearer ' + token } }
       );
@@ -461,7 +462,7 @@ export default function AdminDashboard({ user, onLogout }) {
     const token = localStorage.getItem('jainPathshalaToken');
     setExportLoading(true);
     try {
-      const res = await fetch(
+      const res = await sessionFetch(
         API_BASE + '/admin/export-report?startDate=' + dateRange.start + '&endDate=' + dateRange.end,
         { headers: { Authorization: 'Bearer ' + token } }
       );
@@ -480,7 +481,7 @@ export default function AdminDashboard({ user, onLogout }) {
   const token = localStorage.getItem('jainPathshalaToken');
   setFamilyGroupsLoading(true);
   try {
-    const res = await fetch(API_BASE + '/admin/family-groups', {
+    const res = await sessionFetch(API_BASE + '/admin/family-groups', {
       headers: { Authorization: 'Bearer ' + token },
     });
     if (res.ok) {
@@ -499,7 +500,7 @@ export default function AdminDashboard({ user, onLogout }) {
     const token = localStorage.getItem('jainPathshalaToken');
     setUsersLoading(true);
     try {
-      const res = await fetch(API_BASE + '/admin/users', {
+      const res = await sessionFetch(API_BASE + '/admin/users', {
         headers: { Authorization: 'Bearer ' + token },
       });
       if (res.ok) {
@@ -583,7 +584,7 @@ export default function AdminDashboard({ user, onLogout }) {
   setActionLoading('create-group');
 
   try {
-    const res = await fetch(API_BASE + '/admin/family-groups' + (editingGroupId ? '/' + editingGroupId : ''), {
+    const res = await sessionFetch(API_BASE + '/admin/family-groups' + (editingGroupId ? '/' + editingGroupId : ''), {
       method: editingGroupId ? 'PUT' : 'POST',
       headers: {
         Authorization: 'Bearer ' + token,
@@ -622,7 +623,7 @@ const handleDeleteGroup = async (groupId) => {
   setActionLoading('delete-group-' + groupId);
 
   try {
-    const res = await fetch(API_BASE + '/admin/family-groups/' + groupId, {
+    const res = await sessionFetch(API_BASE + '/admin/family-groups/' + groupId, {
       method: 'DELETE',
       headers: { Authorization: 'Bearer ' + token },
     });
@@ -658,7 +659,7 @@ const toggleMemberSelection = (username) => {
         ? '/admin/attendance/approve/' + id
         : '/admin/gatha/approve/' + id;
 
-      const res = await fetch(API_BASE + endpoint, {
+      const res = await sessionFetch(API_BASE + endpoint, {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + token },
       });
@@ -689,7 +690,7 @@ const toggleMemberSelection = (username) => {
         ? '/admin/attendance/reject/' + id
         : '/admin/gatha/reject/' + id;
 
-      const res = await fetch(API_BASE + endpoint, {
+      const res = await sessionFetch(API_BASE + endpoint, {
         method: 'POST',
         headers: { 
           Authorization: 'Bearer ' + token,
@@ -721,7 +722,7 @@ const toggleMemberSelection = (username) => {
     setError('');
 
     try {
-      const res = await fetch(API_BASE + '/admin/approve-all', {
+      const res = await sessionFetch(API_BASE + '/admin/approve-all', {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + token },
       });
@@ -768,7 +769,7 @@ const toggleMemberSelection = (username) => {
     setUserFormError('');
 
     try {
-      const res = await fetch(API_BASE + '/admin/users', {
+      const res = await sessionFetch(API_BASE + '/admin/users', {
         method: 'POST',
         headers: {
           Authorization: 'Bearer ' + token,
@@ -809,7 +810,7 @@ const toggleMemberSelection = (username) => {
     setUserFormError('');
 
     try {
-      const res = await fetch(API_BASE + '/admin/users/' + editingUser.id, {
+      const res = await sessionFetch(API_BASE + '/admin/users/' + editingUser.id, {
         method: 'PUT',
         headers: {
           Authorization: 'Bearer ' + token,
@@ -849,7 +850,7 @@ const toggleMemberSelection = (username) => {
     const token = localStorage.getItem('jainPathshalaToken');
     setActionLoading('active-user-' + u.id);
     try {
-      const res = await fetch(API_BASE + '/admin/users/' + u.id, {
+      const res = await sessionFetch(API_BASE + '/admin/users/' + u.id, {
         method: 'PUT',
         headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
         body: JSON.stringify({ isActive: makeActive }),
@@ -878,7 +879,7 @@ const toggleMemberSelection = (username) => {
     setActionLoading('delete-user-' + userId);
 
     try {
-      const res = await fetch(API_BASE + '/admin/users/' + userId, {
+      const res = await sessionFetch(API_BASE + '/admin/users/' + userId, {
         method: 'DELETE',
         headers: { Authorization: 'Bearer ' + token },
       });
@@ -905,7 +906,7 @@ const toggleMemberSelection = (username) => {
   useEffect(() => {
     if (!showAddEntryModal) return;
     const token = localStorage.getItem('jainPathshalaToken');
-    fetch(`${API_BASE}/activity-types`, { headers: { Authorization: 'Bearer ' + token } })
+    sessionFetch(`${API_BASE}/activity-types`, { headers: { Authorization: 'Bearer ' + token } })
       .then(r => r.json())
       .then(data => {
         if (Array.isArray(data)) {
@@ -973,7 +974,7 @@ const toggleMemberSelection = (username) => {
         };
       }
 
-      const res = await fetch(API_BASE + endpoint, {
+      const res = await sessionFetch(API_BASE + endpoint, {
         method: 'POST',
         headers: {
           Authorization: 'Bearer ' + token,

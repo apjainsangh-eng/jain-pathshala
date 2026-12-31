@@ -1,5 +1,6 @@
 'use client';
 
+import { sessionFetch } from '@/lib/sessionFetch';
 import React, { useEffect, useState } from 'react';
 import { BookMarked, RefreshCw, ExternalLink, Users } from 'lucide-react';
 import { useLanguage } from '../../LanguageContext';
@@ -16,7 +17,7 @@ export default function NiyamCard() {
   const [note, setNote] = useState('');
 
   useEffect(() => {
-    fetch(`${API_BASE}/admin/niyam/status`, { headers: auth() })
+    sessionFetch(`${API_BASE}/admin/niyam/status`, { headers: auth() })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => setEnabled(!!d?.enabled))
       .catch(() => {});
@@ -28,7 +29,7 @@ export default function NiyamCard() {
     setOpening(true);
     setNote('');
     try {
-      const res = await fetch(`${API_BASE}/niyam/handoff`, { method: 'POST', headers: { ...auth(), 'Content-Type': 'application/json' }, body: '{}' });
+      const res = await sessionFetch(`${API_BASE}/niyam/handoff`, { method: 'POST', headers: { ...auth(), 'Content-Type': 'application/json' }, body: '{}' });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.url) throw new Error(data.error || t('niyam_open_failed'));
       window.location.assign(data.url);
@@ -42,7 +43,7 @@ export default function NiyamCard() {
     setSyncing(true);
     setNote('');
     try {
-      const res = await fetch(`${API_BASE}/admin/niyam/sync`, { method: 'POST', headers: auth() });
+      const res = await sessionFetch(`${API_BASE}/admin/niyam/sync`, { method: 'POST', headers: auth() });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(d.error || t('niyam_sync_failed'));
       setNote(t('niyam_sync_done').replace('{created}', d.created || 0).replace('{linked}', d.linked || 0));

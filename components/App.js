@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import AdminDashboard from './AdminDashboard';
 import StudentDashboard from './StudentDashboard';
@@ -8,6 +8,7 @@ import { LanguageProvider, useLanguage } from './LanguageContext';
 import { PathshalaProvider, LAST_ADMIN_PATHSHALA_KEY } from './PathshalaContext';
 import { Phone, Lock, LogIn } from 'lucide-react';
 import { Toran, Lotus, TempleArch } from './Decor';
+import { sessionFetch, SESSION_INVALID_EVENT } from '@/lib/sessionFetch';
 
 const API_BASE = '/api';
 
@@ -25,7 +26,7 @@ function readJSON(key) {
   }
 }
 
-function LoginScreen({ onLogin }) {
+function LoginScreen({ onLogin, sessionExpired }) {
   const { t, toggleLang } = useLanguage();
   const [loginForm, setLoginForm] = useState({ mobile: '', password: '' });
   const [loginError, setLoginError] = useState('');
@@ -98,6 +99,11 @@ function LoginScreen({ onLogin }) {
 
           {/* Login Form */}
           <div className="p-5">
+            {sessionExpired && (
+              <div role="alert" className="mb-4 p-3 bg-amber-50 border-l-4 border-amber-500 text-amber-900 rounded-xl">
+                <p className="text-sm font-medium">{t('err_session_expired')}</p>
+              </div>
+            )}
             {loginError && (
               <div className="mb-4 p-3 bg-red-50 border-l-4 border-red-500 text-red-700 rounded-xl">
                 <p className="text-sm">{loginError}</p>
@@ -186,16 +192,18 @@ function AppInner() {
   const [currentUser, setCurrentUser] = useState(null);
   const [familyGroup, setFamilyGroup] = useState(null);
   const [pathshala, setPathshala] = useState(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
 
-  const handleLogout = () => {
+  const handleLogout = useCallback((reason) => {
     const wasSuperAdmin = !!readJSON(KEYS.user)?.openedBySuperAdmin;
     Object.values(KEYS).forEach((k) => localStorage.removeItem(k));
     setCurrentUser(null);
     setFamilyGroup(null);
     setPathshala(null);
+    setSessionExpired(reason === 'expired');
     // Super admin "opened" this pathshala's admin panel; send them back to their own dashboard
     if (wasSuperAdmin) window.location.href = '/superadmin';
-  };
+  }, []);
 
   useEffect(() => {
     const user = readJSON(KEYS.user);
@@ -209,16 +217,60 @@ function AppInner() {
     setFamilyGroup(readJSON(KEYS.family));
     setPathshala(info);
 
-    // Keep the login alive while the app is used (a fresh 90-day token, at most once a day), and drop
-    // sessions the server no longer accepts (expired, pathshala deactivated, account removed, old token)
-    fetch(`${API_BASE}/session/renew`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } })
-      .then(async (res) => {
-        if (res.status === 401) return handleLogout();
-        const data = await res.json().catch(() => ({}));
-        if (data.token && localStorage.getItem(KEYS.token) === token) localStorage.setItem(KEYS.token, data.token);
-      })
-      .catch(() => {});
-  }, []);
+  }, [handleLogout]);
+
+  useEffect(() => {
+    if (!currentUser || !pathshala) return;
+
+    let renewing = false;
+    let lastAttempt = 0;
+    const onInvalidSession = () => handleLogout('expired');
+
+    const renewSession = async (force = false) => {
+      if (renewing || document.hidden || !navigator.onLine) return;
+      if (!force && Date.now() - lastAttempt < 60_000) return;
+      const token = localStorage.getItem(KEYS.token);
+      if (!token) return onInvalidSession();
+
+      renewing = true;
+      lastAttempt = Date.now();
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 20_000);
+      try {
+        const response = await sessionFetch(`${API_BASE}/session/renew`, {
+          method: 'POST', headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (data.token && localStorage.getItem(KEYS.token) === token) {
+          localStorage.setItem(KEYS.token, data.token);
+        }
+      } catch {
+        // The next focus, reconnect or timer will retry a temporary failure.
+      } finally {
+        window.clearTimeout(timeout);
+        renewing = false;
+      }
+    };
+
+    const onVisible = () => { if (!document.hidden) renewSession(); };
+    const onOnline = () => renewSession(true);
+    window.addEventListener(SESSION_INVALID_EVENT, onInvalidSession);
+    window.addEventListener('focus', onVisible);
+    window.addEventListener('online', onOnline);
+    document.addEventListener('visibilitychange', onVisible);
+    const timer = window.setInterval(onVisible, 15 * 60_000);
+    renewSession();
+
+    return () => {
+      window.removeEventListener(SESSION_INVALID_EVENT, onInvalidSession);
+      window.removeEventListener('focus', onVisible);
+      window.removeEventListener('online', onOnline);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.clearInterval(timer);
+    };
+  }, [currentUser, pathshala, handleLogout]);
 
   useEffect(() => {
     document.title = pathshala?.name || 'Jain Pathshala Portal';
@@ -234,10 +286,11 @@ function AppInner() {
     setCurrentUser(user);
     setFamilyGroup(family);
     setPathshala(info);
+    setSessionExpired(false);
   };
 
   if (!currentUser || !pathshala) {
-    return <LoginScreen onLogin={handleLogin} />;
+    return <LoginScreen onLogin={handleLogin} sessionExpired={sessionExpired} />;
   }
 
   return (

@@ -191,6 +191,7 @@ const T = {
     logging_in: 'Logging in...',
     err_empty: 'Please enter both mobile number and password',
     err_invalid: 'Wrong mobile number or password',
+    err_session_expired: 'Your login has expired. Please log in again to mark attendance and continue using Pathshala.',
     err_network: 'Network error. Please try again.',
     lang_toggle: 'ગુ',
 
@@ -856,6 +857,7 @@ const T = {
     logging_in: 'Login થઈ રહ્યું છે...',
     err_empty: 'મોબાઇલ નંબર અને password બંને લખો',
     err_invalid: 'ખોટો મોબાઇલ નંબર અથવા password',
+    err_session_expired: 'તમારા લોગિનનો સમય પૂરો થયો છે. હાજરી નોંધાવવા અને પાઠશાળા વાપરવા માટે ફરી લોગિન કરો.',
     err_network: "Internet માં તકલીફ છે. ફરી પ્રયાસ કરો.",
     lang_toggle: 'हि',
 
@@ -1521,6 +1523,7 @@ const T = {
     logging_in: "Login हो रहा है...",
     err_empty: "मोबाइल नंबर और password दोनों लिखें",
     err_invalid: "गलत मोबाइल नंबर या password",
+    err_session_expired: 'आपके लॉगिन की अवधि समाप्त हो गई है। हाज़िरी दर्ज करने और पाठशाला का उपयोग करने के लिए फिर से लॉगिन करें।',
     err_network: "इंटरनेट में समस्या है। फिर से प्रयास करें।",
     lang_toggle: "EN",
 
